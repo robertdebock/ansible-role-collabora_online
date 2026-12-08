@@ -41,6 +41,16 @@
       ansible.builtin.rpm_key:
         key: "{{ collabora_online_key }}"
         validate_certs: false
+      when:
+        - ansible_facts['distribution_major_version'] | int < 10
+
+    # EL 10 has OpenPGP v6 keys in its rpm database, which make the gpg based rpm_key module fail.
+    - name: Add collabora key (dnf and yum) (EL 10)  # noqa command-instead-of-module
+      ansible.builtin.command:
+        cmd: "rpm --import {{ collabora_online_key }}"
+      changed_when: false
+      when:
+        - ansible_facts['distribution_major_version'] | int >= 10
 
     - name: Add repository (dnf and yum)
       ansible.builtin.yum_repository:
